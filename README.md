@@ -11,9 +11,9 @@ Aplikasi console berbasis TypeScript untuk membantu kasir penitipan kucing yang 
 
 | No | Nama | NIM | Akun GitHub |
 |----|------|-----|-------------|
-| 1 | Ellia Girindra Ahmad | 263140700111060 | [@detyanggiagustin-dot](https://github.com/detyanggiagustin-dot) |
-| 2 | Viat Herlino Putra Hidayat | 263140700111062 | [@mitaaazizah](https://github.com/mitaaazizah) |
-| 3 | Qodhri Al Azhar Hidayatullah | 2631407001111069 | [@sabaeiii](https://github.com/sabaeiii) |
+| 1 | Ellia Girindra Ahmad | 263140700111060 | [@eliagirindra-glitch](https://github.com/eliagirindra-glitch) |
+| 2 | Viat Herlino Putra Hidayat | 263140700111062 | [@viatherlino](https://github.com/viatherlino) |
+| 3 | Qodhri Al Azhar Hidayatullah | 2631407001111069 | [@Qodhri](https://github.com/Qodhri) |
 
 ## Pembagian Tugas dan Kontribusi
 
