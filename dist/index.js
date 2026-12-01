@@ -41,10 +41,10 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-// Mengimpor readline-sync untuk menerima input dari pengguna
+// Mengimpor readline-sync untuk menerima input pengguna
 const readlineSync = __importStar(require("readline-sync"));
 // ==================================================
-// 2. VARIABEL DAN DATA AWAL (ARRAY)
+// 2. VARIABEL DAN DATA AWAL
 // ==================================================
 // Array untuk menyimpan data kendaraan
 let dataKendaraan = [
@@ -121,16 +121,72 @@ let dataKendaraan = [
 ];
 // Array untuk menyimpan data pelanggan
 let dataPelanggan = [];
-// Array untuk menyimpan data transaksi penyewaan
+// Array untuk menyimpan data transaksi
 let dataTransaksi = [];
 // Variabel untuk mengontrol perulangan menu
 let berjalan = true;
 // ==================================================
-// 3. FUNGSI
+// 3. FUNGSI VALIDASI INPUT DASAR
+// ==================================================
+// Fungsi untuk meminta input teks yang tidak boleh kosong
+function inputTeksValid(pesan) {
+    let hasil = "";
+    // Perulangan sampai pengguna memasukkan teks yang valid
+    while (hasil.trim() === "") {
+        hasil = readlineSync.question(pesan);
+        if (hasil.trim() === "") {
+            console.log("Input tidak boleh kosong!");
+        }
+    }
+    return hasil.trim();
+}
+// Fungsi untuk meminta input angka bulat positif
+function inputAngkaPositif(pesan) {
+    let angka = 0;
+    let valid = false;
+    while (!valid) {
+        let input = readlineSync.question(pesan);
+        // Memeriksa apakah input hanya berupa angka
+        if (/^\d+$/.test(input)) {
+            angka = Number(input);
+            // Memeriksa apakah angka lebih dari 0
+            if (angka > 0) {
+                valid = true;
+            }
+            else {
+                console.log("Angka harus lebih dari 0!");
+            }
+        }
+        else {
+            console.log("Input harus berupa angka bulat!");
+        }
+    }
+    return angka;
+}
+// Fungsi untuk memvalidasi nomor telepon
+function inputNomorTelepon() {
+    let nomor = "";
+    while (true) {
+        nomor = readlineSync.question("Masukkan nomor telepon: ");
+        // Nomor telepon harus terdiri dari 10-13 digit angka
+        if (/^\d{10,13}$/.test(nomor)) {
+            return nomor;
+        }
+        else {
+            console.log("Nomor telepon harus terdiri dari 10-13 digit angka!");
+        }
+    }
+}
+// ==================================================
+// 4. FUNGSI TAMPILAN
 // ==================================================
 // Fungsi untuk menampilkan garis pemisah
 function garis() {
     console.log("========================================");
+}
+// Fungsi untuk mengubah angka menjadi format Rupiah
+function formatRupiah(nominal) {
+    return nominal.toLocaleString("id-ID");
 }
 // Fungsi untuk menampilkan menu utama
 function tampilkanMenu() {
@@ -140,25 +196,27 @@ function tampilkanMenu() {
     console.log("1. Data Kendaraan");
     console.log("2. Data Pelanggan");
     console.log("3. Data Transaksi");
-    console.log("4. Hitung Biaya Penyewaan");
-    console.log("5. Ringkasan Data");
-    console.log("6. Keluar");
+    console.log("4. Tambah Transaksi Penyewaan");
+    console.log("5. Hitung Biaya Penyewaan");
+    console.log("6. Ringkasan Data");
+    console.log("7. Keluar");
     garis();
 }
+// ==================================================
+// 5. FUNGSI READ / MENAMPILKAN DATA
+// ==================================================
 // Fungsi untuk menampilkan data kendaraan
 function tampilkanKendaraan() {
     console.log("\n===== DATA KENDARAAN =====");
-    // Seleksi kondisi untuk memeriksa apakah data tersedia
     if (dataKendaraan.length === 0) {
         console.log("Data kendaraan belum tersedia.");
     }
     else {
-        // Perulangan untuk menampilkan seluruh data kendaraan
         for (let kendaraan of dataKendaraan) {
             console.log(`ID            : ${kendaraan.id}`);
             console.log(`Nama          : ${kendaraan.nama}`);
             console.log(`Jenis         : ${kendaraan.jenis}`);
-            console.log(`Harga Sewa    : Rp${kendaraan.hargaSewa}`);
+            console.log(`Harga Sewa    : Rp${formatRupiah(kendaraan.hargaSewa)}`);
             console.log(`Status        : ${kendaraan.status}`);
             garis();
         }
@@ -187,34 +245,169 @@ function tampilkanTransaksi() {
     }
     else {
         for (let transaksi of dataTransaksi) {
-            console.log(`ID Transaksi     : ${transaksi.id}`);
-            console.log(`Nama Pelanggan   : ${transaksi.namaPelanggan}`);
-            console.log(`Nama Kendaraan   : ${transaksi.namaKendaraan}`);
-            console.log(`Lama Sewa        : ${transaksi.lamaSewa} hari`);
-            console.log(`Total Biaya       : Rp${transaksi.totalBiaya}`);
-            console.log(`Status            : ${transaksi.status}`);
+            console.log(`ID Transaksi    : ${transaksi.id}`);
+            console.log(`Nama Pelanggan  : ${transaksi.namaPelanggan}`);
+            console.log(`Nama Kendaraan  : ${transaksi.namaKendaraan}`);
+            console.log(`Lama Sewa       : ${transaksi.lamaSewa} hari`);
+            console.log(`Total Biaya     : Rp${formatRupiah(transaksi.totalBiaya)}`);
+            console.log(`Status           : ${transaksi.status}`);
             garis();
         }
     }
 }
+// ==================================================
+// 6. FUNGSI PERHITUNGAN BIAYA
+// ==================================================
 // Fungsi untuk menghitung biaya penyewaan
 function hitungBiayaSewa(hargaSewa, lamaSewa) {
-    // Operator perkalian digunakan untuk menghitung total biaya
+    // Menghitung harga sewa dikalikan lama penyewaan
     let totalBiaya = hargaSewa * lamaSewa;
     return totalBiaya;
 }
-// Fungsi untuk menampilkan ringkasan data
+// ==================================================
+// 7. IMPLEMENTASI CREATE TRANSAKSI
+// ==================================================
+function tambahTransaksi() {
+    console.log("\n===== TAMBAH TRANSAKSI PENYEWAAN =====");
+    // ----------------------------------------------
+    // Input data pelanggan
+    // ----------------------------------------------
+    let namaPelanggan = inputTeksValid("Masukkan nama pelanggan: ");
+    let noTelepon = inputNomorTelepon();
+    // ----------------------------------------------
+    // Menampilkan kendaraan yang tersedia
+    // ----------------------------------------------
+    console.log("\n===== KENDARAAN TERSEDIA =====");
+    let kendaraanTersedia = dataKendaraan.filter(kendaraan => kendaraan.status === "Tersedia");
+    if (kendaraanTersedia.length === 0) {
+        console.log("Tidak ada kendaraan yang tersedia.");
+        return;
+    }
+    for (let kendaraan of kendaraanTersedia) {
+        console.log(`ID: ${kendaraan.id} | ${kendaraan.nama} | ` +
+            `${kendaraan.jenis} | Rp${formatRupiah(kendaraan.hargaSewa)}/hari`);
+    }
+    // ----------------------------------------------
+    // Input dan validasi ID kendaraan
+    // ----------------------------------------------
+    let idKendaraan = inputAngkaPositif("\nMasukkan ID kendaraan yang ingin disewa: ");
+    let kendaraanDipilih = dataKendaraan.find(kendaraan => kendaraan.id === idKendaraan);
+    // Memeriksa apakah kendaraan ditemukan
+    if (kendaraanDipilih === undefined) {
+        console.log("Kendaraan dengan ID tersebut tidak ditemukan.");
+        return;
+    }
+    // Memeriksa apakah kendaraan tersedia
+    if (kendaraanDipilih.status !== "Tersedia") {
+        console.log("Kendaraan sedang tidak tersedia untuk disewa.");
+        return;
+    }
+    // ----------------------------------------------
+    // Input dan validasi lama sewa
+    // ----------------------------------------------
+    let lamaSewa = inputAngkaPositif("Masukkan lama sewa (hari): ");
+    // ----------------------------------------------
+    // Perhitungan total biaya
+    // ----------------------------------------------
+    let totalBiaya = hitungBiayaSewa(kendaraanDipilih.hargaSewa, lamaSewa);
+    // ----------------------------------------------
+    // Membuat ID pelanggan
+    // ----------------------------------------------
+    let pelangganDitemukan = dataPelanggan.find(pelanggan => pelanggan.noTelepon === noTelepon);
+    let idPelanggan;
+    // Jika pelanggan sudah terdaftar, gunakan data yang ada
+    if (pelangganDitemukan !== undefined) {
+        idPelanggan = pelangganDitemukan.id;
+        namaPelanggan = pelangganDitemukan.nama;
+        console.log("\nPelanggan sudah terdaftar.");
+    }
+    else {
+        // Membuat ID pelanggan baru
+        idPelanggan = dataPelanggan.length + 1;
+        let pelangganBaru = {
+            id: idPelanggan,
+            nama: namaPelanggan,
+            noTelepon: noTelepon
+        };
+        // Menyimpan pelanggan ke dalam array
+        dataPelanggan.push(pelangganBaru);
+    }
+    // ----------------------------------------------
+    // Membuat ID transaksi otomatis
+    // ----------------------------------------------
+    let idTransaksi = dataTransaksi.length + 1;
+    // Membuat objek transaksi baru
+    let transaksiBaru = {
+        id: idTransaksi,
+        namaPelanggan: namaPelanggan,
+        namaKendaraan: kendaraanDipilih.nama,
+        lamaSewa: lamaSewa,
+        totalBiaya: totalBiaya,
+        status: "Aktif"
+    };
+    // ----------------------------------------------
+    // Menyimpan transaksi ke array
+    // ----------------------------------------------
+    dataTransaksi.push(transaksiBaru);
+    // ----------------------------------------------
+    // Mengubah status kendaraan
+    // ----------------------------------------------
+    kendaraanDipilih.status = "Disewa";
+    // ----------------------------------------------
+    // Menampilkan bukti transaksi
+    // ----------------------------------------------
+    garis();
+    console.log("TRANSAKSI BERHASIL DIBUAT");
+    garis();
+    console.log(`ID Transaksi    : ${idTransaksi}`);
+    console.log(`ID Pelanggan    : ${idPelanggan}`);
+    console.log(`Nama Pelanggan  : ${namaPelanggan}`);
+    console.log(`No. Telepon     : ${noTelepon}`);
+    console.log(`Kendaraan       : ${kendaraanDipilih.nama}`);
+    console.log(`Jenis Kendaraan : ${kendaraanDipilih.jenis}`);
+    console.log(`Harga Per Hari  : Rp${formatRupiah(kendaraanDipilih.hargaSewa)}`);
+    console.log(`Lama Sewa       : ${lamaSewa} hari`);
+    console.log(`Total Biaya     : Rp${formatRupiah(totalBiaya)}`);
+    console.log(`Status Transaksi: Aktif`);
+    garis();
+    console.log("Data transaksi berhasil disimpan.");
+    console.log("Status kendaraan sekarang: Disewa");
+}
+// ==================================================
+// 8. SIMULASI PERHITUNGAN BIAYA SEWA
+// ==================================================
+function simulasiBiayaSewa() {
+    console.log("\n===== PERHITUNGAN BIAYA SEWA =====");
+    let idKendaraan = inputAngkaPositif("Masukkan ID kendaraan: ");
+    let kendaraanDipilih = dataKendaraan.find(kendaraan => kendaraan.id === idKendaraan);
+    if (kendaraanDipilih === undefined) {
+        console.log("Kendaraan tidak ditemukan.");
+        return;
+    }
+    if (kendaraanDipilih.status !== "Tersedia") {
+        console.log("Kendaraan sedang tidak tersedia untuk disewa.");
+        return;
+    }
+    let lamaSewa = inputAngkaPositif("Masukkan lama sewa (hari): ");
+    let totalBiaya = hitungBiayaSewa(kendaraanDipilih.hargaSewa, lamaSewa);
+    garis();
+    console.log(`Nama Kendaraan : ${kendaraanDipilih.nama}`);
+    console.log(`Harga Per Hari : Rp${formatRupiah(kendaraanDipilih.hargaSewa)}`);
+    console.log(`Lama Sewa      : ${lamaSewa} hari`);
+    console.log(`Total Biaya    : Rp${formatRupiah(totalBiaya)}`);
+    garis();
+}
+// ==================================================
+// 9. FUNGSI RINGKASAN DATA
+// ==================================================
 function tampilkanRingkasan() {
-    // Menghitung jumlah kendaraan
     let jumlahKendaraan = dataKendaraan.length;
-    // Menghitung kendaraan yang tersedia
     let kendaraanTersedia = 0;
-    // Menghitung kendaraan yang sedang disewa
     let kendaraanDisewa = 0;
-    // Menghitung jumlah pelanggan dan transaksi
     let jumlahPelanggan = dataPelanggan.length;
     let jumlahTransaksi = dataTransaksi.length;
-    // Perulangan untuk menghitung status kendaraan
+    let totalPendapatan = 0;
+    // Menghitung status kendaraan
     for (let kendaraan of dataKendaraan) {
         if (kendaraan.status === "Tersedia") {
             kendaraanTersedia++;
@@ -223,90 +416,56 @@ function tampilkanRingkasan() {
             kendaraanDisewa++;
         }
     }
+    // Menghitung total biaya transaksi
+    for (let transaksi of dataTransaksi) {
+        totalPendapatan += transaksi.totalBiaya;
+    }
     console.log("\n===== RINGKASAN DATA =====");
-    console.log(`Jumlah Kendaraan : ${jumlahKendaraan}`);
-    console.log(`Kendaraan Tersedia : ${kendaraanTersedia}`);
-    console.log(`Kendaraan Disewa : ${kendaraanDisewa}`);
-    console.log(`Jumlah Pelanggan : ${jumlahPelanggan}`);
-    console.log(`Jumlah Transaksi : ${jumlahTransaksi}`);
-    garis();
-}
-// Fungsi untuk menampilkan simulasi perhitungan biaya sewa
-function simulasiBiayaSewa() {
-    console.log("\n===== PERHITUNGAN BIAYA SEWA =====");
-    // Input ID kendaraan
-    let idKendaraan = readlineSync.questionInt("Masukkan ID kendaraan: ");
-    // Mencari kendaraan berdasarkan ID
-    let kendaraanDipilih = dataKendaraan.find(kendaraan => kendaraan.id === idKendaraan);
-    // Seleksi kondisi untuk memeriksa kendaraan
-    if (kendaraanDipilih === undefined) {
-        console.log("Kendaraan tidak ditemukan.");
-        return;
-    }
-    // Memeriksa ketersediaan kendaraan
-    if (kendaraanDipilih.status !== "Tersedia") {
-        console.log("Kendaraan sedang tidak tersedia untuk disewa.");
-        return;
-    }
-    // Input lama penyewaan
-    let lamaSewa = readlineSync.questionInt("Masukkan lama sewa (hari): ");
-    // Validasi lama penyewaan
-    if (lamaSewa <= 0) {
-        console.log("Lama sewa harus lebih dari 0 hari.");
-        return;
-    }
-    // Memanggil fungsi untuk menghitung total biaya
-    let totalBiaya = hitungBiayaSewa(kendaraanDipilih.hargaSewa, lamaSewa);
-    // Menampilkan hasil perhitungan
-    garis();
-    console.log(`Nama Kendaraan : ${kendaraanDipilih.nama}`);
-    console.log(`Harga Per Hari : Rp${kendaraanDipilih.hargaSewa}`);
-    console.log(`Lama Sewa      : ${lamaSewa} hari`);
-    console.log(`Total Biaya    : Rp${totalBiaya}`);
+    console.log(`Jumlah Kendaraan  : ${jumlahKendaraan}`);
+    console.log(`Kendaraan Tersedia: ${kendaraanTersedia}`);
+    console.log(`Kendaraan Disewa  : ${kendaraanDisewa}`);
+    console.log(`Jumlah Pelanggan  : ${jumlahPelanggan}`);
+    console.log(`Jumlah Transaksi  : ${jumlahTransaksi}`);
+    console.log(`Total Pendapatan  : Rp${formatRupiah(totalPendapatan)}`);
     garis();
 }
 // ==================================================
-// 4. SELEKSI KONDISI DAN KERANGKA MENU
+// 10. KERANGKA MENU UTAMA (LOOP)
 // ==================================================
-// Perulangan menu akan berjalan selama berjalan bernilai true
 while (berjalan) {
-    // Memanggil fungsi untuk menampilkan menu
+    // Menampilkan menu utama
     tampilkanMenu();
-    // Input pilihan menu dari pengguna
-    let pilihan = readlineSync.questionInt("Pilih menu (1-6): ");
+    // Input pilihan menu
+    let pilihan = readlineSync.questionInt("Pilih menu (1-7): ");
     // Seleksi kondisi menggunakan switch
     switch (pilihan) {
         case 1:
-            // Menampilkan data kendaraan
             tampilkanKendaraan();
             break;
         case 2:
-            // Menampilkan data pelanggan
             tampilkanPelanggan();
             break;
         case 3:
-            // Menampilkan data transaksi
             tampilkanTransaksi();
             break;
         case 4:
-            // Menjalankan perhitungan biaya sewa
-            simulasiBiayaSewa();
+            tambahTransaksi();
             break;
         case 5:
-            // Menampilkan ringkasan data
-            tampilkanRingkasan();
+            simulasiBiayaSewa();
             break;
         case 6:
-            // Mengubah nilai variabel agar loop berhenti
+            tampilkanRingkasan();
+            break;
+        case 7:
             berjalan = false;
             console.log("\nTerima kasih telah menggunakan sistem.");
             break;
         default:
-            // Kondisi jika pilihan tidak sesuai menu
-            console.log("\nPilihan tidak valid. Silakan pilih menu 1-6.");
+            console.log("\nPilihan tidak valid. Silakan pilih menu 1-7.");
             break;
     }
-    // Menunggu input sebelum kembali ke menu utama
+    // Menunggu ENTER sebelum kembali ke menu
     if (berjalan) {
         readlineSync.question("\nTekan ENTER untuk kembali ke menu...");
     }
