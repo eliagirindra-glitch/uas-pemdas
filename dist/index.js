@@ -57,17 +57,66 @@ let dataKendaraan = [
     },
     {
         id: 2,
-        nama: "Honda Vario 160",
-        jenis: "Motor",
-        hargaSewa: 100000,
+        nama: "Toyota Innova",
+        jenis: "Mobil",
+        hargaSewa: 500000,
         status: "Tersedia"
     },
     {
         id: 3,
-        nama: "Toyota Innova",
+        nama: "Daihatsu Sigra",
         jenis: "Mobil",
-        hargaSewa: 500000,
-        status: "Disewa"
+        hargaSewa: 275000,
+        status: "Tersedia"
+    },
+    {
+        id: 4,
+        nama: "Toyota Calya",
+        jenis: "Mobil",
+        hargaSewa: 250000,
+        status: "Tersedia"
+    },
+    {
+        id: 5,
+        nama: "Honda Brio",
+        jenis: "Mobil",
+        hargaSewa: 300000,
+        status: "Tersedia"
+    },
+    {
+        id: 6,
+        nama: "Honda Beat",
+        jenis: "Motor",
+        hargaSewa: 75000,
+        status: "Tersedia"
+    },
+    {
+        id: 7,
+        nama: "Honda Vario 150",
+        jenis: "Motor",
+        hargaSewa: 90000,
+        status: "Tersedia"
+    },
+    {
+        id: 8,
+        nama: "Honda Scoopy",
+        jenis: "Motor",
+        hargaSewa: 85000,
+        status: "Tersedia"
+    },
+    {
+        id: 9,
+        nama: "Yamaha NMAX",
+        jenis: "Motor",
+        hargaSewa: 125000,
+        status: "Tersedia"
+    },
+    {
+        id: 10,
+        nama: "Honda Stylo",
+        jenis: "Motor",
+        hargaSewa: 100000,
+        status: "Tersedia"
     }
 ];
 // Array untuk menyimpan data pelanggan
