@@ -430,6 +430,67 @@ function tampilkanRingkasan() {
     garis();
 }
 // ==================================================
+// 6B. PERHITUNGAN DENDA KETERLAMBATAN
+// ==================================================
+// Denda per hari terlambat = 50% dari harga sewa per hari
+const PERSEN_DENDA_PER_HARI = 0.5;
+// Fungsi menghitung denda keterlambatan
+function hitungDenda(hargaSewa, hariTerlambat) {
+    // Jika tidak terlambat, denda 0
+    if (hariTerlambat <= 0) {
+        return 0;
+    }
+    // Denda per hari, lalu dikalikan jumlah hari terlambat
+    let denda = hargaSewa * PERSEN_DENDA_PER_HARI;
+    denda *= hariTerlambat;
+    return denda;
+}
+// Fungsi meminta jumlah hari terlambat (boleh 0)
+function inputHariTerlambat() {
+    while (true) {
+        let input = readlineSync.question("Masukkan hari terlambat (0 jika tidak terlambat): ");
+        // Hanya menerima angka bulat 0 atau lebih
+        if (/^\d+$/.test(input)) {
+            return Number(input);
+        }
+        console.log("Input harus berupa angka bulat 0 atau lebih!");
+    }
+}
+// Fungsi menampilkan total biaya sewa + denda untuk satu transaksi
+function hitungBiayaDanDenda() {
+    console.log("\n===== HITUNG BIAYA + DENDA =====");
+    if (dataTransaksi.length === 0) {
+        console.log("Belum ada transaksi penyewaan.");
+        return;
+    }
+    let idTransaksi = inputAngkaPositif("Masukkan ID transaksi: ");
+    const transaksi = dataTransaksi.find(t => t.id === idTransaksi);
+    if (transaksi === undefined) {
+        console.log("Transaksi dengan ID tersebut tidak ditemukan.");
+        return;
+    }
+    // Mengambil harga sewa dari data kendaraan
+    const kendaraan = dataKendaraan.find(k => k.nama === transaksi.namaKendaraan);
+    if (kendaraan === undefined) {
+        console.log("Data kendaraan transaksi ini tidak ditemukan.");
+        return;
+    }
+    let hariTerlambat = inputHariTerlambat();
+    let denda = hitungDenda(kendaraan.hargaSewa, hariTerlambat);
+    let totalAkhir = transaksi.totalBiaya + denda;
+    // Konversi hari ke minggu + sisa hari (memakai operator / dan %)
+    let minggu = Math.floor(hariTerlambat / 7);
+    let sisaHari = hariTerlambat % 7;
+    garis();
+    console.log(`ID Transaksi   : ${transaksi.id}`);
+    console.log(`Kendaraan      : ${transaksi.namaKendaraan}`);
+    console.log(`Biaya Sewa     : Rp${formatRupiah(transaksi.totalBiaya)}`);
+    console.log(`Terlambat      : ${hariTerlambat} hari (${minggu} minggu ${sisaHari} hari)`);
+    console.log(`Denda          : Rp${formatRupiah(denda)}`);
+    console.log(`Total Bayar    : Rp${formatRupiah(totalAkhir)}`);
+    garis();
+}
+// ==================================================
 // 10. KERANGKA MENU UTAMA (LOOP)
 // ==================================================
 while (berjalan) {
