@@ -546,7 +546,26 @@ function tampilkanRingkasan(): void {
     console.log(`Total Pendapatan  : Rp${formatRupiah(totalPendapatan)}`);
     garis();
 }
+// ==================================================
+// 6B. PERHITUNGAN DENDA KETERLAMBATAN
+// ==================================================
 
+// Denda per hari terlambat = 50% dari harga sewa per hari
+const PERSEN_DENDA_PER_HARI: number = 0.5;
+
+// Fungsi menghitung denda keterlambatan
+function hitungDenda(hargaSewa: number, hariTerlambat: number): number {
+    // Jika tidak terlambat, denda 0
+    if (hariTerlambat <= 0) {
+        return 0;
+    }
+
+    // Denda per hari, lalu dikalikan jumlah hari terlambat
+    let denda: number = hargaSewa * PERSEN_DENDA_PER_HARI;
+    denda *= hariTerlambat;
+
+    return denda;
+}
 // ==================================================
 // 10. KERANGKA MENU UTAMA (LOOP)
 // ==================================================
