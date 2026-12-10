@@ -229,9 +229,13 @@ function tampilkanMenu() {
     console.log("5. Hitung Biaya Penyewaan");
     console.log("6. Ringkasan Data");
     console.log("7. Update Data Kendaraan");
+<<<<<<< HEAD
     console.log("8. Hitung Denda dan Pengembalian");
     console.log("9. Hapus Data Transaksi");
     console.log("10. Keluar");
+=======
+    console.log("8. Keluar");
+>>>>>>> 95ea23aad72d707f6c6ca52dfe5b614d30607c5e
     garis();
 }
 // ==================================================
@@ -661,17 +665,24 @@ while (berjalan) {
             updateKendaraan();
             break;
         case 8:
+<<<<<<< HEAD
             prosesDendaTransaksi();
             break;
         case 9:
             hapusTransaksi();
             break;
         case 10:
+=======
+>>>>>>> 95ea23aad72d707f6c6ca52dfe5b614d30607c5e
             berjalan = false;
             console.log("\nTerima kasih telah menggunakan sistem.");
             break;
         default:
+<<<<<<< HEAD
             console.log("\nPilihan tidak valid. Silakan pilih menu 1-10.");
+=======
+            console.log("\nPilihan tidak valid. Silakan pilih menu 1-8.");
+>>>>>>> 95ea23aad72d707f6c6ca52dfe5b614d30607c5e
             break;
     }
     // Menunggu ENTER sebelum kembali ke menu
