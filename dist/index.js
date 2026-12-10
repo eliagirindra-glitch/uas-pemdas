@@ -123,6 +123,7 @@ let dataKendaraan = [
 let dataPelanggan = [];
 // Array untuk menyimpan data transaksi
 let dataTransaksi = [];
+const DENDA_PER_HARI = 50000;
 // Variabel untuk mengontrol perulangan menu
 let berjalan = true;
 // ==================================================
@@ -177,6 +178,34 @@ function inputNomorTelepon() {
         }
     }
 }
+function inputTanggalValid(pesan) {
+    while (true) {
+        let tanggal = readlineSync.question(pesan).trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) {
+            console.log("Format tanggal harus YYYY-MM-DD!");
+            continue;
+        }
+        let bagian = tanggal.split("-").map(Number);
+        let tahun = bagian[0];
+        let bulan = bagian[1];
+        let hari = bagian[2];
+        let cek = new Date(tahun, bulan - 1, hari);
+        if (cek.getFullYear() === tahun &&
+            cek.getMonth() === bulan - 1 &&
+            cek.getDate() === hari) {
+            return tanggal;
+        }
+        console.log("Tanggal tidak valid!");
+    }
+}
+function tambahHari(tanggal, jumlahHari) {
+    let hasil = new Date(tanggal + "T00:00:00");
+    hasil.setDate(hasil.getDate() + jumlahHari);
+    let tahun = hasil.getFullYear();
+    let bulan = String(hasil.getMonth() + 1).padStart(2, "0");
+    let hari = String(hasil.getDate()).padStart(2, "0");
+    return `${tahun}-${bulan}-${hari}`;
+}
 // ==================================================
 // 4. FUNGSI TAMPILAN
 // ==================================================
@@ -200,7 +229,9 @@ function tampilkanMenu() {
     console.log("5. Hitung Biaya Penyewaan");
     console.log("6. Ringkasan Data");
     console.log("7. Update Data Kendaraan");
-    console.log("8. Keluar");
+    console.log("8. Hitung Denda dan Pengembalian");
+    console.log("9. Hapus Data Transaksi");
+    console.log("10. Keluar");
     garis();
 }
 // ==================================================
@@ -250,8 +281,12 @@ function tampilkanTransaksi() {
             console.log(`Nama Pelanggan  : ${transaksi.namaPelanggan}`);
             console.log(`Nama Kendaraan  : ${transaksi.namaKendaraan}`);
             console.log(`Lama Sewa       : ${transaksi.lamaSewa} hari`);
+            console.log(`Tanggal Sewa    : ${transaksi.tanggalSewa}`);
+            console.log(`Tanggal Kembali : ${transaksi.tanggalKembali}`);
+            console.log(`Total Denda     : Rp${formatRupiah(transaksi.denda)}`);
+            console.log(`Total Akhir     : Rp${formatRupiah(transaksi.totalAkhir)}`);
             console.log(`Total Biaya     : Rp${formatRupiah(transaksi.totalBiaya)}`);
-            console.log(`Status           : ${transaksi.status}`);
+            console.log(`Status          : ${transaksi.status}`);
             garis();
         }
     }
@@ -329,6 +364,14 @@ function hitungBiayaSewa(hargaSewa, lamaSewa) {
     let totalBiaya = hargaSewa * lamaSewa;
     return totalBiaya;
 }
+function hitungDendaKeterlambatan(tanggalKembali, tanggalAktual) {
+    let batas = new Date(tanggalKembali + "T00:00:00");
+    let aktual = new Date(tanggalAktual + "T00:00:00");
+    let selisih = Math.ceil((aktual.getTime() - batas.getTime()) /
+        (1000 * 60 * 60 * 24));
+    let hariTerlambat = Math.max(0, selisih);
+    return hariTerlambat * DENDA_PER_HARI;
+}
 // ==================================================
 // 7. IMPLEMENTASI CREATE TRANSAKSI
 // ==================================================
@@ -371,6 +414,9 @@ function tambahTransaksi() {
     // Input dan validasi lama sewa
     // ----------------------------------------------
     let lamaSewa = inputAngkaPositif("Masukkan lama sewa (hari): ");
+    let tanggalSewa = inputTanggalValid("Masukkan tanggal sewa (YYYY-MM-DD): ");
+    let tanggalKembali = tambahHari(tanggalSewa, lamaSewa);
+    console.log("Tanggal kembali maksimal: " + tanggalKembali);
     // ----------------------------------------------
     // Perhitungan total biaya
     // ----------------------------------------------
@@ -407,7 +453,11 @@ function tambahTransaksi() {
         namaPelanggan: namaPelanggan,
         namaKendaraan: kendaraanDipilih.nama,
         lamaSewa: lamaSewa,
+        tanggalSewa: tanggalSewa,
+        tanggalKembali: tanggalKembali,
         totalBiaya: totalBiaya,
+        denda: 0,
+        totalAkhir: totalBiaya,
         status: "Aktif"
     };
     // ----------------------------------------------
@@ -483,7 +533,7 @@ function tampilkanRingkasan() {
     }
     // Menghitung total biaya transaksi
     for (let transaksi of dataTransaksi) {
-        totalPendapatan += transaksi.totalBiaya;
+        totalPendapatan += transaksi.totalAkhir;
     }
     console.log("\n===== RINGKASAN DATA =====");
     console.log(`Jumlah Kendaraan  : ${jumlahKendaraan}`);
@@ -497,6 +547,91 @@ function tampilkanRingkasan() {
 // ==================================================
 // 10. KERANGKA MENU UTAMA (LOOP)
 // ==================================================
+function prosesDendaTransaksi() {
+    console.log("\n===== HITUNG DENDA KETERLAMBATAN =====");
+    tampilkanTransaksi();
+    let id = inputAngkaPositif("Masukkan ID transaksi: ");
+    let transaksi = dataTransaksi.find(item => item.id === id);
+    if (transaksi === undefined) {
+        console.log("Transaksi tidak ditemukan!");
+        return;
+    }
+    if (transaksi.status !== "Aktif") {
+        console.log("Transaksi sudah selesai!");
+        return;
+    }
+    let tanggalAktual = inputTanggalValid("Tanggal pengembalian aktual (YYYY-MM-DD): ");
+    if (tanggalAktual < transaksi.tanggalSewa) {
+        console.log("Tanggal pengembalian tidak valid!");
+        return;
+    }
+    let denda = hitungDendaKeterlambatan(transaksi.tanggalKembali, tanggalAktual);
+    transaksi.denda = denda;
+    transaksi.totalAkhir =
+        transaksi.totalBiaya + denda;
+    transaksi.status = "Selesai";
+    let kendaraan = dataKendaraan.find(item => item.nama === transaksi.namaKendaraan);
+    if (kendaraan !== undefined) {
+        kendaraan.status = "Tersedia";
+    }
+    console.log("\n===== RINCIAN PEMBAYARAN =====");
+    console.log("Nama Pelanggan : " + transaksi.namaPelanggan);
+    console.log("Kendaraan      : " + transaksi.namaKendaraan);
+    console.log("Tanggal Sewa   : " + transaksi.tanggalSewa);
+    console.log("Batas Kembali  : " + transaksi.tanggalKembali);
+    console.log("Tanggal Aktual : " + tanggalAktual);
+    console.log("Biaya Sewa     : Rp" + formatRupiah(transaksi.totalBiaya));
+    console.log("Total Denda    : Rp" + formatRupiah(denda));
+    console.log("Total Bayar    : Rp" + formatRupiah(transaksi.totalAkhir));
+    console.log("Status: Selesai");
+    garis();
+}
+function hapusTransaksi() {
+    console.log("\n===== HAPUS DATA TRANSAKSI =====");
+    if (dataTransaksi.length === 0) {
+        console.log("Belum ada transaksi yang bisa dihapus.");
+        return;
+    }
+    tampilkanTransaksi();
+    let id = inputAngkaPositif("Masukkan ID transaksi yang ingin dihapus: ");
+    let index = dataTransaksi.findIndex(transaksi => transaksi.id === id);
+    if (index === -1) {
+        console.log("Transaksi tidak ditemukan!");
+        return;
+    }
+    let transaksiDipilih = dataTransaksi[index];
+    if (transaksiDipilih === undefined) {
+        console.log("Transaksi tidak ditemukan!");
+        return;
+    }
+    console.log("\n===== DATA YANG AKAN DIHAPUS =====");
+    console.log("ID Transaksi   : " + transaksiDipilih.id);
+    console.log("Nama Pelanggan : " + transaksiDipilih.namaPelanggan);
+    console.log("Kendaraan      : " + transaksiDipilih.namaKendaraan);
+    console.log("Total Biaya    : Rp" + formatRupiah(transaksiDipilih.totalBiaya));
+    let konfirmasi = readlineSync.question("\nYakin ingin menghapus transaksi? (Y/N): ").trim().toUpperCase();
+    if (konfirmasi === "Y") {
+        dataTransaksi.splice(index, 1);
+        if (transaksiDipilih.status === "Aktif") {
+            let masihDisewa = dataTransaksi.some(transaksi => transaksi.namaKendaraan === transaksiDipilih.namaKendaraan &&
+                transaksi.status === "Aktif");
+            if (!masihDisewa) {
+                let kendaraan = dataKendaraan.find(item => item.nama === transaksiDipilih.namaKendaraan);
+                if (kendaraan !== undefined) {
+                    kendaraan.status = "Tersedia";
+                }
+            }
+        }
+        console.log("\nTransaksi berhasil dihapus!");
+    }
+    else if (konfirmasi === "N") {
+        console.log("\nPenghapusan transaksi dibatalkan!");
+    }
+    else {
+        console.log("\nPilihan tidak valid. Gunakan Y atau N!");
+    }
+    garis();
+}
 while (berjalan) {
     // Menampilkan menu utama
     tampilkanMenu();
@@ -526,11 +661,17 @@ while (berjalan) {
             updateKendaraan();
             break;
         case 8:
+            prosesDendaTransaksi();
+            break;
+        case 9:
+            hapusTransaksi();
+            break;
+        case 10:
             berjalan = false;
             console.log("\nTerima kasih telah menggunakan sistem.");
             break;
         default:
-            console.log("\nPilihan tidak valid. Silakan pilih menu 1-8.");
+            console.log("\nPilihan tidak valid. Silakan pilih menu 1-10.");
             break;
     }
     // Menunggu ENTER sebelum kembali ke menu
