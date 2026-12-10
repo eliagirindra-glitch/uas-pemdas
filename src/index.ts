@@ -546,108 +546,7 @@ function tampilkanRingkasan(): void {
     console.log(`Total Pendapatan  : Rp${formatRupiah(totalPendapatan)}`);
     garis();
 }
-// ==================================================
-// 6B. PERHITUNGAN DENDA KETERLAMBATAN
-// ==================================================
 
-// Denda per hari terlambat = 50% dari harga sewa per hari
-const PERSEN_DENDA_PER_HARI: number = 0.5;
-
-// Fungsi menghitung denda keterlambatan
-function hitungDenda(hargaSewa: number, hariTerlambat: number): number {
-    // Jika tidak terlambat, denda 0
-    if (hariTerlambat <= 0) {
-        return 0;
-    }
-
-    // Denda per hari, lalu dikalikan jumlah hari terlambat
-    let denda: number = hargaSewa * PERSEN_DENDA_PER_HARI;
-    denda *= hariTerlambat;
-
-    return denda;
-}
-// Fungsi meminta jumlah hari terlambat (boleh 0)
-function inputHariTerlambat(): number {
-    while (true) {
-        let input: string = readlineSync.question(
-            "Masukkan hari terlambat (0 jika tidak terlambat): "
-        );
-
-        // Hanya menerima angka bulat 0 atau lebih
-        if (/^\d+$/.test(input)) {
-            return Number(input);
-        }
-        console.log("Input harus berupa angka bulat 0 atau lebih!");
-    }
-}
-
-// Fungsi menampilkan total biaya sewa + denda untuk satu transaksi
-function hitungBiayaDanDenda(): void {
-    console.log("\n===== HITUNG BIAYA + DENDA =====");
-
-    if (dataTransaksi.length === 0) {
-        console.log("Belum ada transaksi penyewaan.");
-        return;
-    }
-
-    let idTransaksi: number = inputAngkaPositif("Masukkan ID transaksi: ");
-    const transaksi: Transaksi | undefined =
-        dataTransaksi.find(t => t.id === idTransaksi);
-
-    if (transaksi === undefined) {
-        console.log("Transaksi dengan ID tersebut tidak ditemukan.");
-        return;
-    }
-
-    // Mengambil harga sewa dari data kendaraan
-    const kendaraan: Kendaraan | undefined =
-        dataKendaraan.find(k => k.nama === transaksi.namaKendaraan);
-
-    if (kendaraan === undefined) {
-        console.log("Data kendaraan transaksi ini tidak ditemukan.");
-        return;
-    }
-
-    let hariTerlambat: number = inputHariTerlambat();
-    let denda: number = hitungDenda(kendaraan.hargaSewa, hariTerlambat);
-    let totalAkhir: number = transaksi.totalBiaya + denda;
-
-    // Konversi hari ke minggu + sisa hari (memakai operator / dan %)
-    let minggu: number = Math.floor(hariTerlambat / 7);
-    let sisaHari: number = hariTerlambat % 7;
-
-    garis();
-    console.log(`ID Transaksi   : ${transaksi.id}`);
-    console.log(`Kendaraan      : ${transaksi.namaKendaraan}`);
-    console.log(`Biaya Sewa     : Rp${formatRupiah(transaksi.totalBiaya)}`);
-    console.log(`Terlambat      : ${hariTerlambat} hari (${minggu} minggu ${sisaHari} hari)`);
-    console.log(`Denda          : Rp${formatRupiah(denda)}`);
-    console.log(`Total Bayar    : Rp${formatRupiah(totalAkhir)}`);
-    garis();
-}
-// Sub-menu untuk menu Hitung Biaya Penyewaan
-function menuHitungBiaya(): void {
-    console.log("\n1. Simulasi biaya sewa");
-    console.log("2. Hitung biaya + denda transaksi");
-    console.log("3. Kembali");
-
-    let pilihanSub: number = inputAngkaPositif("Pilih (1-3): ");
-
-    switch (pilihanSub) {
-        case 1:
-            simulasiBiayaSewa();
-            break;
-        case 2:
-            hitungBiayaDanDenda();
-            break;
-        case 3:
-            console.log("Kembali ke menu utama.");
-            break;
-        default:
-            console.log("Pilihan tidak valid.");
-            break;
-    }
-}
 // ==================================================
 // 10. KERANGKA MENU UTAMA (LOOP)
 // ==================================================
@@ -682,10 +581,8 @@ while (berjalan) {
             break;
 
         case 5:
-            menuHitungBiaya();
+            simulasiBiayaSewa();
             break;
-            
-            
 
         case 6:
             tampilkanRingkasan();
