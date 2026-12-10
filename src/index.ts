@@ -212,13 +212,14 @@ function tampilkanMenu(): void {
     console.log(" SISTEM MANAJEMEN PENYEWAAN KENDARAAN");
     garis();
 
-    console.log("1. Data Kendaraan");
-    console.log("2. Data Pelanggan");
-    console.log("3. Data Transaksi");
-    console.log("4. Tambah Transaksi Penyewaan");
-    console.log("5. Hitung Biaya Penyewaan");
-    console.log("6. Ringkasan Data");
-    console.log("7. Keluar");
+   console.log("1. Data Kendaraan");
+   console.log("2. Data Pelanggan");
+   console.log("3. Data Transaksi");
+   console.log("4. Tambah Transaksi Penyewaan");
+   console.log("5. Hitung Biaya Penyewaan");
+   console.log("6. Ringkasan Data");
+   console.log("7. Update Data Kendaraan");
+   console.log("8. Keluar");
 
     garis();
 }
@@ -282,6 +283,102 @@ function tampilkanTransaksi(): void {
             garis();
         }
     }
+}
+
+// ==================================================
+// 6. IMPLEMENTASI UPDATE DATA KENDARAAN
+// ==================================================
+
+function updateKendaraan(): void {
+    console.log("\n===== UPDATE DATA KENDARAAN =====");
+
+    // Menampilkan seluruh data kendaraan
+    tampilkanKendaraan();
+
+    // Meminta ID kendaraan yang ingin diubah
+    let id: number = inputAngkaPositif(
+        "Masukkan ID kendaraan yang ingin diubah: "
+    );
+
+    // Mencari kendaraan berdasarkan ID
+    let kendaraanDipilih: Kendaraan | undefined =
+        dataKendaraan.find(
+            kendaraan => kendaraan.id === id
+        );
+
+    // Memeriksa apakah kendaraan ditemukan
+    if (kendaraanDipilih === undefined) {
+        console.log("Kendaraan tidak ditemukan!");
+        return;
+    }
+
+    // Menampilkan data lama
+    console.log("\n===== DATA LAMA =====");
+    console.log(`Nama: ${kendaraanDipilih.nama}`);
+    console.log(`Jenis: ${kendaraanDipilih.jenis}`);
+    console.log(`Harga: Rp${formatRupiah(kendaraanDipilih.hargaSewa)}`);
+    console.log(`Status: ${kendaraanDipilih.status}`);
+
+    // Memasukkan data baru
+    console.log("\n===== MASUKKAN DATA BARU =====");
+
+    kendaraanDipilih.nama = inputTeksValid(
+        "Nama kendaraan baru: "
+    );
+
+    // Validasi jenis kendaraan
+    while (true) {
+        let jenisBaru = inputTeksValid(
+            "Jenis kendaraan (Mobil/Motor): "
+        );
+
+        if (
+            jenisBaru.toLowerCase() === "mobil" ||
+            jenisBaru.toLowerCase() === "motor"
+        ) {
+            kendaraanDipilih.jenis =
+                jenisBaru.charAt(0).toUpperCase() +
+                jenisBaru.slice(1).toLowerCase();
+            break;
+        } else {
+            console.log("Jenis harus Mobil atau Motor!");
+        }
+    }
+
+    kendaraanDipilih.hargaSewa = inputAngkaPositif(
+        "Harga sewa baru: "
+    );
+
+    // Memperbarui status kendaraan
+    while (true) {
+        let statusBaru = inputTeksValid(
+            "Status (Tersedia/Disewa): "
+        );
+
+        if (
+            statusBaru.toLowerCase() === "tersedia" ||
+            statusBaru.toLowerCase() === "disewa"
+        ) {
+            kendaraanDipilih.status =
+                statusBaru.charAt(0).toUpperCase() +
+                statusBaru.slice(1).toLowerCase();
+            break;
+        } else {
+            console.log("Status harus Tersedia atau Disewa!");
+        }
+    }
+
+    // Menampilkan hasil UPDATE
+    console.log("\n===== UPDATE BERHASIL =====");
+    console.log("Data kendaraan berhasil diperbarui!");
+
+    console.log(`ID: ${kendaraanDipilih.id}`);
+    console.log(`Nama: ${kendaraanDipilih.nama}`);
+    console.log(`Jenis: ${kendaraanDipilih.jenis}`);
+    console.log(`Harga: Rp${formatRupiah(kendaraanDipilih.hargaSewa)}`);
+    console.log(`Status: ${kendaraanDipilih.status}`);
+
+    garis();
 }
 
 // ==================================================
@@ -558,7 +655,7 @@ while (berjalan) {
 
     // Input pilihan menu
     let pilihan: number = readlineSync.questionInt(
-        "Pilih menu (1-7): "
+    "Pilih menu (1-8): "
     );
 
     // Seleksi kondisi menggunakan switch
@@ -589,12 +686,16 @@ while (berjalan) {
             break;
 
         case 7:
+            updateKendaraan();
+            break;
+
+        case 8:
             berjalan = false;
             console.log("\nTerima kasih telah menggunakan sistem.");
             break;
 
         default:
-            console.log("\nPilihan tidak valid. Silakan pilih menu 1-7.");
+            console.log("\nPilihan tidak valid. Silakan pilih menu 1-8.");
             break;
     }
 
