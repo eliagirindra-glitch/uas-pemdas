@@ -271,7 +271,8 @@ function tampilkanMenu(): void {
    console.log("7. Update Data Kendaraan");
    console.log("8. Hitung Denda dan Pengembalian");
    console.log("9. Hapus Data Transaksi");
-   console.log("10. Keluar");
+   console.log("10. Search Kendaraan");
+   console.log("11. Keluar");
 
 
     garis();
@@ -878,6 +879,84 @@ function hapusTransaksi(): void {
     garis();
 }
 
+function cariKendaraan(): void {
+    console.log("\n===== SEARCH KENDARAAN =====");
+
+    let kataKunci = inputTeksValid(
+        "Masukkan nama atau jenis kendaraan: "
+    ).toLowerCase();
+
+    console.log("\nFilter Status Kendaraan:");
+    console.log("1. Semua");
+    console.log("2. Tersedia");
+    console.log("3. Disewa");
+
+    let pilihanFilter: string = "";
+
+    while (
+        pilihanFilter !== "1" &&
+        pilihanFilter !== "2" &&
+        pilihanFilter !== "3"
+    ) {
+        pilihanFilter = readlineSync.question(
+            "Pilih filter (1-3): "
+        );
+
+        if (
+            pilihanFilter !== "1" &&
+            pilihanFilter !== "2" &&
+            pilihanFilter !== "3"
+        ) {
+            console.log("Pilihan filter tidak valid!");
+        }
+    }
+
+    let statusFilter = "";
+
+    if (pilihanFilter === "2") {
+        statusFilter = "Tersedia";
+    } else if (pilihanFilter === "3") {
+        statusFilter = "Disewa";
+    }
+
+    let hasilPencarian = dataKendaraan.filter(
+        kendaraan => {
+
+            let cocokKataKunci =
+                kendaraan.nama.toLowerCase().includes(kataKunci) ||
+                kendaraan.jenis.toLowerCase().includes(kataKunci) ||
+                String(kendaraan.id).includes(kataKunci);
+
+            let cocokStatus =
+                statusFilter === "" ||
+                kendaraan.status === statusFilter;
+
+            return cocokKataKunci && cocokStatus;
+        }
+    );
+
+    console.log("\n===== HASIL PENCARIAN =====");
+
+    if (hasilPencarian.length === 0) {
+        console.log("Kendaraan tidak ditemukan!");
+        return;
+    }
+
+    for (let kendaraan of hasilPencarian) {
+        console.log("ID          : " + kendaraan.id);
+        console.log("Nama        : " + kendaraan.nama);
+        console.log("Jenis       : " + kendaraan.jenis);
+        console.log("Harga Sewa  : Rp" + formatRupiah(kendaraan.hargaSewa));
+        console.log("Status      : " + kendaraan.status);
+        garis();
+    }
+
+    console.log(
+        "Jumlah kendaraan ditemukan: " +
+        hasilPencarian.length
+    );
+}
+
 while (berjalan) {
 
     // Menampilkan menu utama
@@ -885,7 +964,7 @@ while (berjalan) {
 
     // Input pilihan menu
     let pilihan: number = readlineSync.questionInt(
-    "Pilih menu (1-8): "
+    "Pilih menu (1-11): "
     );
 
     // Seleksi kondisi menggunakan switch
@@ -925,15 +1004,19 @@ while (berjalan) {
 
         case 9:
             hapusTransaksi();
-            break;   
-             
+            break; 
+            
         case 10:
+            cariKendaraan();
+            break;
+             
+        case 11:
              berjalan = false;
             console.log("\nTerima kasih telah menggunakan sistem.");
             break;
             
         default:
-            console.log("\nPilihan tidak valid. Silakan pilih menu 1-10.");
+            console.log("\nPilihan tidak valid. Silakan pilih menu 1-11.");
             break;
     }
 
