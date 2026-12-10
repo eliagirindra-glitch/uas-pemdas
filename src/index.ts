@@ -625,6 +625,29 @@ function hitungBiayaDanDenda(): void {
     console.log(`Total Bayar    : Rp${formatRupiah(totalAkhir)}`);
     garis();
 }
+// Sub-menu untuk menu Hitung Biaya Penyewaan
+function menuHitungBiaya(): void {
+    console.log("\n1. Simulasi biaya sewa");
+    console.log("2. Hitung biaya + denda transaksi");
+    console.log("3. Kembali");
+
+    let pilihanSub: number = inputAngkaPositif("Pilih (1-3): ");
+
+    switch (pilihanSub) {
+        case 1:
+            simulasiBiayaSewa();
+            break;
+        case 2:
+            hitungBiayaDanDenda();
+            break;
+        case 3:
+            console.log("Kembali ke menu utama.");
+            break;
+        default:
+            console.log("Pilihan tidak valid.");
+            break;
+    }
+}
 // ==================================================
 // 10. KERANGKA MENU UTAMA (LOOP)
 // ==================================================
@@ -659,8 +682,10 @@ while (berjalan) {
             break;
 
         case 5:
-            simulasiBiayaSewa();
+            menuHitungBiaya();
             break;
+            
+            
 
         case 6:
             tampilkanRingkasan();
